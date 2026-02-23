@@ -123,6 +123,10 @@ class PermissionModeManager {
 
     this.currentMode = mode;
 
+    // Expose the current mode to child processes (e.g. invoke_sonnet_worker.py)
+    // so they can inherit the same permission level via --permission-mode.
+    process.env.LETTA_PERMISSION_MODE = mode;
+
     // Clear plan file path when exiting plan mode
     if (mode !== "plan") {
       setGlobalPlanFilePath(null);
