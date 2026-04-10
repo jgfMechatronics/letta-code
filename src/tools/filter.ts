@@ -2,22 +2,21 @@
 // Tool filtering - controls which tools are loaded and registered with the agent
 
 /**
- * Tool filter manager to control which tools are enabled for the session.
- * Set via CLI --tools flag.
+ * Tool filter manager to control which tools are loaded and registered with the agent.
+ * Supports a whitelist (--tools CLI flag) and a blacklist (disabledTools settings key).
  */
 class ToolFilterManager {
-  private enabledTools: string[] | null = null; // null = all tools enabled
+  private enabledTools: string[] | null = null; // null = all tools enabled (whitelist)
+  private disabledTools: Set<string> = new Set(); // blacklist
 
   /**
-   * Set which tools are enabled for this session
+   * Set which tools are enabled for this session (whitelist).
    * @param toolsString - Comma-separated list of tool names, or empty string for no tools
    */
   setEnabledTools(toolsString: string): void {
     if (toolsString === "") {
-      // Empty string means no tools
       this.enabledTools = [];
     } else {
-      // Parse comma-separated tool names
       this.enabledTools = toolsString
         .split(",")
         .map((t) => t.trim())
@@ -26,39 +25,56 @@ class ToolFilterManager {
   }
 
   /**
-   * Check if a tool is enabled
+   * Set which tools are disabled for this session (blacklist).
+   * @param tools - Array of tool names to disable
+   */
+  setDisabledTools(tools: string[]): void {
+    this.disabledTools = new Set(tools);
+  }
+
+  /**
+   * Check if a tool is enabled (blacklist checked first, then whitelist).
    * @param toolName - Name of the tool to check
    * @returns true if the tool should be loaded, false otherwise
    */
   isEnabled(toolName: string): boolean {
-    // If no filter set (null), all tools are enabled
+    if (this.disabledTools.has(toolName)) {
+      return false;
+    }
     if (this.enabledTools === null) {
       return true;
     }
-
-    // Check if tool is in the enabled list
     return this.enabledTools.includes(toolName);
   }
 
   /**
-   * Get list of enabled tools (null means all tools)
+   * Get list of enabled tools (null means all tools, subject to blacklist).
    */
   getEnabledTools(): string[] | null {
     return this.enabledTools ? [...this.enabledTools] : null;
   }
 
   /**
-   * Check if filter is active (i.e., not all tools enabled)
+   * Get list of disabled tools.
+   */
+  getDisabledTools(): string[] {
+    return [...this.disabledTools];
+  }
+
+  /**
+   * Check if the whitelist filter is active (i.e., not all tools enabled).
+   * Does not reflect blacklist state.
    */
   isActive(): boolean {
     return this.enabledTools !== null;
   }
 
   /**
-   * Reset to default (all tools enabled)
+   * Reset to default (all tools enabled, no blacklist).
    */
   reset(): void {
     this.enabledTools = null;
+    this.disabledTools = new Set();
   }
 }
 

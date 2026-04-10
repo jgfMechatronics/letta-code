@@ -935,10 +935,16 @@ async function main(): Promise<void> {
     specifiedAgentId = resolved.id;
   }
 
-  // Set tool filter if provided (controls which tools are loaded)
-  if (values.tools !== undefined) {
+  // Set tool filter if provided (whitelist) or disabled tools configured (blacklist)
+  const disabledToolsSetting = settingsManager.getSettings().disabledTools;
+  if (values.tools !== undefined || disabledToolsSetting?.length) {
     const { toolFilter } = await import("./tools/filter");
-    toolFilter.setEnabledTools(values.tools as string);
+    if (values.tools !== undefined) {
+      toolFilter.setEnabledTools(values.tools as string);
+    }
+    if (disabledToolsSetting?.length) {
+      toolFilter.setDisabledTools(disabledToolsSetting);
+    }
   }
 
   // Set CLI permission overrides if provided
