@@ -21,6 +21,32 @@ Skip using this tool when:
 3. The task can be completed in less than 3 trivial steps
 4. The task is purely conversational or informational
 
+The intent is that this tool helps organize multi step work which may span compaction events, and help the user track  
+what you are doing when the task horizon is long enough that it would be hard to track otherwise  
+**If there are only a few tasks to do, skip this tool and just do the tasks**
+
+## Examples
+
+<example>
+User: I need to implement user registration, product catalog, and checkout flow for my e-commerce site.
+Assistant: I'll help implement these features. Let me create a todo list to track each one.
+*Creates todo list breaking down each feature into specific tasks*
+
+<reasoning>
+Used the todo list because the user provided multiple complex features. The todo list helps organize and track progress across all of them.
+</reasoning>
+</example>
+
+<example>
+User: Can you add a comment to the calculateTotal function explaining what it does?
+Assistant: Sure, let me add that comment.
+*Uses the Edit tool to add a comment*
+
+<reasoning>
+Did NOT use the todo list because this is a single, straightforward edit confined to one location. No tracking needed.
+</reasoning>
+</example>
+
 ## Task States and Management
 
 1. **Task States**:
