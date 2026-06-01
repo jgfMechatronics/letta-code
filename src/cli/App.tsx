@@ -8113,7 +8113,7 @@ ${SYSTEM_REMINDER_CLOSE}
           default: "Normal approval flow.",
           acceptEdits: "File edits auto-approved.",
           plan: "Read-only mode. Focus on exploration and planning.",
-          bypassPermissions: "All tools auto-approved. Bias toward action.",
+          bypassPermissions: "All tools auto-approved.",
         };
         permissionModeAlert = `${SYSTEM_REMINDER_OPEN}Permission mode changed to: ${currentMode}. ${modeDescriptions[currentMode]}${SYSTEM_REMINDER_CLOSE}\n\n`;
         lastNotifiedModeRef.current = currentMode;
